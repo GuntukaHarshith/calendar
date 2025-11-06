@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HiresEntry - Direct Meeting Scheduler</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .schedule-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .schedule-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .schedule-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .calendar-link {
+            text-align: center;
+            margin-top: 1rem;
+        }
+        
+        .calendar-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .status {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>HiresEntry</h1>
+        <p class="subtitle">Direct Meeting Scheduler</p>
+        
+        <form id="meetingForm">
+            <div class="form-group">
+                <label for="clientEmail">Client Email:</label>
+                <input type="email" id="clientEmail" required placeholder="client@example.com">
+            </div>
+            
+            <div class="form-group">
+                <label for="clientName">Client Name:</label>
+                <input type="text" id="clientName" required placeholder="John Doe">
+            </div>
+            
+            <div class="form-group">
+                <label for="meetingDate">Meeting Date:</label>
+                <input type="date" id="meetingDate" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="meetingTime">Meeting Time:</label>
+                <input type="time" id="meetingTime" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="duration">Duration:</label>
+                <select id="duration" required>
+                    <option value="30">30 minutes</option>
+                    <option value="60" selected>1 hour</option>
+                    <option value="90">1.5 hours</option>
+                    <option value="120">2 hours</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="meetingSubject">Meeting Subject:</label>
+                <input type="text" id="meetingSubject" required placeholder="Interview Discussion">
+            </div>
+            
+            <div class="form-group">
+                <label for="meetingNotes">Additional Notes:</label>
+                <textarea id="meetingNotes" rows="3" placeholder="Meeting agenda or additional information..."></textarea>
+            </div>
+            
+            <button type="submit" class="schedule-btn" id="scheduleBtn">
+                📅 Send Direct Invite & Schedule Meeting
+            </button>
+        </form>
+        
+        <div class="calendar-link">
+            <a href="calendar.html" target="_blank">📅 View My Calendar</a>
+        </div>
+        
+        <div id="status" class="status"></div>
+    </div>
+
+    <script>
+        document.getElementById('meetingForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const btn = document.getElementById('scheduleBtn');
+            const status = document.getElementById('status');
+            
+            btn.disabled = true;
+            btn.textContent = 'Scheduling...';
+            
+            const formData = {
+                clientEmail: document.getElementById('clientEmail').value,
+                clientName: document.getElementById('clientName').value,
+                meetingDate: document.getElementById('meetingDate').value,
+                meetingTime: document.getElementById('meetingTime').value,
+                duration: document.getElementById('duration').value,
+                meetingSubject: document.getElementById('meetingSubject').value,
+                meetingNotes: document.getElementById('meetingNotes').value
+            };
+            
+            try {
+                const response = await fetch('/api/schedule-meeting', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    status.className = 'status success';
+                    status.textContent = 'Meeting invite sent successfully! Check your calendar.';
+                    status.style.display = 'block';
+                    document.getElementById('meetingForm').reset();
+                } else {
+                    throw new Error(result.error || 'Failed to schedule meeting');
+                }
+            } catch (error) {
+                status.className = 'status error';
+                status.textContent = 'Error: ' + error.message;
+                status.style.display = 'block';
+            }
+            
+            btn.disabled = false;
+            btn.textContent = '📅 Send Direct Invite & Schedule Meeting';
+        });
+        
+        // Set minimum date to today
+        document.getElementById('meetingDate').min = new Date().toISOString().split('T')[0];
+    </script>
+</body>
+</html>

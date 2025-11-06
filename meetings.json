@@ -1,0 +1,26 @@
+[
+  {
+    "id": "ceaedfde-5549-4138-a242-77a71758a0ab",
+    "date": "2025-11-07",
+    "time": "07:24",
+    "duration": 60,
+    "subject": "discussion",
+    "clientName": "guntuka harshith",
+    "clientEmail": "guntukaharshith@gmail.com",
+    "notes": "hi welcome",
+    "status": "pending",
+    "createdAt": "2025-11-06T12:53:47.597Z"
+  },
+  {
+    "id": "0a29203b-1270-47be-b25c-eca4e4d6d8a8",
+    "date": "2025-11-07",
+    "time": "05:28",
+    "duration": 120,
+    "subject": "Dean Academics",
+    "clientName": "Pidugu Rama Krishna Prasad",
+    "clientEmail": "rama.23mic7037@vitapstudent.ac.in",
+    "notes": "Regarding the attendace",
+    "status": "pending",
+    "createdAt": "2025-11-06T12:57:59.930Z"
+  }
+]
